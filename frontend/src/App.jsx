@@ -1,0 +1,37 @@
+import { useEffect } from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
+import { Toaster } from "react-hot-toast";
+import {Loader2} from "lucide-react";
+import DashboardPage from "./pages/DashboardPage";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import { useAuthStore } from "./store/useAuthStore";
+
+function App() {
+  const { authUser, checkAuth, isCheckingAuth } = useAuthStore();
+
+  useEffect(() => {
+    checkAuth();
+  }, [checkAuth]);
+
+  if(isCheckingAuth && !authUser) {
+    return (
+      <div className="flex h-dvh items-center justify-center bg-[#FFFAEB]">
+        <Loader2 className="size-10 animate-spin text-[#9A6B00]" />
+      </div>
+    );
+  }
+
+  return(
+    <div className="min-h-dvh bg-[#FFFAEB]">
+      <Routes>
+        <Route path="/" element={authUser ? <DashboardPage /> : <Navigate to="/login" />} />
+        <Route path="/login" element={!authUser ? <LoginPage /> : <Navigate to="/" />} />
+        <Route path="/register" element={!authUser ? <RegisterPage /> :<Navigate to="/" />} />
+      </Routes>
+      <Toaster />
+    </div>
+  );
+ 
+}
+export default App;
