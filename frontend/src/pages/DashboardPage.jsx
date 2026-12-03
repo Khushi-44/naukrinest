@@ -1,19 +1,19 @@
 import { useAuthStore } from "../store/useAuthStore";
 
 const DashboardPage = () => {
-    const { authUser, logout } = useAuthStore();
+    const { authUser } = useAuthStore();
 
-    return(
-        <div className="p-8 text-[#333333]">
-            <p className="text-xl font-semibold">Hello {authUser?.name}</p>
-            <button
-            onClick = {logout}
-            className="mt-4 rounded-lg bg-[#9A6B00] px-4 py-2 text-white"
-            >
-                Logout
-            </button>
+    return (
+        <div>
+            <h1 className="text-2xl font-bold text-[#333333]">
+                Hello, {authUser?.name}
+            </h1>
+            <p className="mt-1 text-sm text-[#333333]/70">
+             Your dashboard stats will appear here.
+            </p>
         </div>
     );
+        
 
     
 };

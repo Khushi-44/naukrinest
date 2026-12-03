@@ -69,7 +69,7 @@ return(
                     </label>
                     <input
                     type="email"
-                    className="w-full rounded-lg border-2 border-[#bF5EBD5] bg-white px-4 py-2 text-[#333333] outline-none focus:border-[#9A6B00]"
+                    className="w-full rounded-lg border-2 border-[#F5EBD5] bg-white px-4 py-2 text-[#333333] outline-none focus:border-[#9A6B00]"
                     placeholder="you@example.com"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email:e.target.value })}
@@ -118,7 +118,7 @@ return(
                 </button>
             </form>
 
-            <p className="mt-6 text-sm text-[#333333]/70">
+            <p className="mt-6 text-center text-sm text-[#333333]/70">
             Already have an account?{" "}
             <Link to="/login" className="font-semibold text-[#9A6B00] hover:underline">
             Login

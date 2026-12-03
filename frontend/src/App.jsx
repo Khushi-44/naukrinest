@@ -6,6 +6,8 @@ import DashboardPage from "./pages/DashboardPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import { useAuthStore } from "./store/useAuthStore";
+import Layout from "./components/Layout";
+import ApplicationsPage from "./pages/ApplicationsPage";
 
 function App() {
   const { authUser, checkAuth, isCheckingAuth } = useAuthStore();
@@ -25,9 +27,13 @@ function App() {
   return(
     <div className="min-h-dvh bg-[#FFFAEB]">
       <Routes>
-        <Route path="/" element={authUser ? <DashboardPage /> : <Navigate to="/login" />} />
+        <Route element={authUser ? <Layout /> : <Navigate to="/login" />}>
+        <Route path="/" element={<DashboardPage />} />
+        <Route path="/applications" element={<ApplicationsPage />} />
+        </Route>
         <Route path="/login" element={!authUser ? <LoginPage /> : <Navigate to="/" />} />
         <Route path="/register" element={!authUser ? <RegisterPage /> :<Navigate to="/" />} />
+        <Route path="*" element={<Navigate to="/" />} />
       </Routes>
       <Toaster />
     </div>
