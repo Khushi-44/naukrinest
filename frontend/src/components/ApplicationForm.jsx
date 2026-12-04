@@ -19,9 +19,28 @@ const emptyForm = {
     notes: "",
 };
 
-const ApplicationForm = ({ onClose }) => {
-    const [formData, setFormData] = useState(emptyForm);
-    const {createApplication, isSaving} = useApplicationStore();
+const toInputDate = (date) => (date ? new Date(date).toISOString().slice(0,10) : "");
+
+
+const ApplicationForm = ({ onClose, application }) => {
+    const isEdit = Boolean(application);
+
+    const [formData, setFormData] = useState(
+        isEdit
+        ? {
+            company: application.company || "",
+            role: application.role || "",
+            location: application.location || "",
+            status: application.status || "Wishlist",
+            appliedDate: toInputDate(application.appliedDate),
+            followUpDate: toInputDate(application.followUpDate),
+            jobLink: application.jobLink || "",
+            salary: application.salary || "",
+            notes: application.notes || "",
+        }
+        : emptyForm
+    );
+    const {createApplication, updateApplication, isSaving} = useApplicationStore();
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name] : e.target.value });
@@ -32,6 +51,12 @@ const ApplicationForm = ({ onClose }) => {
 
         if(!formData.company.trim() || !formData.role.trim()) {
             return toast.error("Company and role are required");
+        }
+
+        if(isEdit) {
+            const done = await updateApplication(application._id, formData);
+            if(done) onClose();
+            return;
         }
 
         const data= {};
@@ -52,7 +77,9 @@ const ApplicationForm = ({ onClose }) => {
             onClick = {(e) => e.stopPropagation()}
             >
                 <div className="mb-4 flex items-center justify-between">
-                    <h2 className="text-xl font-bold text-[#333333]">Add application</h2>
+                    <h2 className="text-xl font-bold text-[#333333]">
+                        {isEdit ? "Edit application" : "Add application"}
+                    </h2>
                     <button
                     onClick={onClose}
                     className="text-[#333333]/60 hover:text-[#333333]">

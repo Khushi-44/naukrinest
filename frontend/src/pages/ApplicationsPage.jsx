@@ -1,8 +1,19 @@
 import { useEffect, useState } from "react";
-import { Loader2, Plus } from "lucide-react";
+import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { useApplicationStore } from "../store/useApplicationStore";
 import ApplicationForm from "../components/ApplicationForm";
-import {STATUS_STYLES} from "../lib/constants";
+import {STATUSES, STATUS_STYLES} from "../lib/constants";
+
+const LIMIT =10;
+
+const SORT_OPTIONS = [
+    { value: "newest", label: "Recently updated"},
+    { value: "oldest", label: "Oldest first"},
+    { value: "company", label: "Company A-Z"},
+    { value: "appliedDate", label: "Applied date"},
+];
+
+const filterClass= "rounded-lg border-2 border-[#F5EBD5] bg-white px-3 py-2 text-sm text-[#333333] outline-none focus:border-[#9A6B0]";
 
 const formatDate = (date) =>
     date 
@@ -15,11 +26,75 @@ const formatDate = (date) =>
 
 const ApplicationsPage = () => {
     const [showForm, setShowForm] = useState(false);
-    const {applications, total, isLoading, fetchApplications } = useApplicationStore();
+    const [editing, setEditing] = useState(null);
+
+    const [search, setSearch] = useState("");
+    const [debouncedSearch, setDebouncedSearch] = useState("");
+    const [status, setStatus] = useState("");
+    const [sort, setSort] = useState("newest");
+    const [page, setPage] = useState(1);
+
+    const {
+        applications, 
+        total, 
+        totalPages,
+        isLoading, 
+        fetchApplications,
+        updateApplication,
+        deleteApplication,
+    } = useApplicationStore();
 
     useEffect(() => {
-        fetchApplications();
-    }, [fetchApplications]);
+        const timer = setTimeout(() => {
+            setDebouncedSearch(search);
+            setPage(1);
+        }, 400);
+        return() => clearTimeout(timer);
+    }, [search]);
+
+    useEffect(() => {
+        fetchApplications({
+            search: debouncedSearch,
+            status,
+            sort,
+            page,
+            limit: LIMIT,
+        });
+    }, [debouncedSearch, status, sort, page, fetchApplications]);
+
+    useEffect(()=> {
+        if(totalPages > 0 && page > totalPages) setPage(totalPages);
+    }, [page, totalPages]);
+
+    const hasFilters = Boolean(debouncedSearch || status);
+
+    const clearFilters = () => {
+        setSearch("");
+        setDebouncedSearch("");
+        setStatus("");
+        setPage(1);
+    };
+
+    const openAdd = () => {
+        setEditing(null);
+        setShowForm(true);
+    };
+
+    const openEdit = (app) => {
+        setEditing(app);
+        setShowForm(true);
+    };
+
+    const closeForm = () => {
+        setShowForm(false);
+        setEditing(null);
+    };
+
+    const handleDelete = (app) => {
+        if(window.confirm(`Delete ${app.company} - ${app.role}?`)) {
+            deleteApplication(app._id);
+        }
+    };
 
     return(
         <div>
@@ -29,25 +104,79 @@ const ApplicationsPage = () => {
                     <p className="text-sm text-[#333333]/70">{total} total</p>
                 </div>
                 <button
-                onClick={() => setShowForm(true)}
+                onClick={openAdd}
                 className="flex items-center gap-2 rounded-lg bg-[#9A6B00] px-4 py-2 text-sm font-semibold text-white hover:bg-[#7d5700]"
                 >
                     <Plus size={16} />
                     Add application
                 </button>
             </div>
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row">
+                <input
+                type="text"
+                placeholder="Search company, role or location"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className={`${filterClass} flex-1`}
+                />
+                <select
+                value={status}
+                onChange={(e) => {
+                    setStatus(e.target.value);
+                    setPage(1);
+                }}
+                className={filterClass}
+                >
+                    <option value="">All statuses</option>
+                    {STATUSES.map((s) => (
+                        <option key={s} value={s}>
+                            {s}
+                        </option>
+                    ))}
+                </select>
+                <select
+                value={sort}
+                onChange={(e) => {
+                    setSort(e.target.value);
+                    setPage(1);
+                }}
+                className={filterClass}
+                >
+                    {SORT_OPTIONS.map((o) => (
+                        <option key={o.value} value={o.value}>
+                            {o.label}
+                        </option>
+                    ))}
+                </select>
+            </div>
 
-            {isLoading ? (
+            {isLoading && applications.length === 0 ? (
                 <div className="flex justify-center py-16">
                     <Loader2 className="size-8 animate-spin text-[#9A6B00]" />
                     </div>
             ) : applications.length === 0 ? (
                 <div className="rounded-2xl bg-white p-10 text-center text-[#333333]/70 shadow-sm">
-                    No applications yet. Add your first one.
+                    {hasFilters ? (
+                        <>
+                    No applications match your filters.{" "}
+                    <button
+                    onClick={clearFilters}
+                    className="font-semibold text-[#9A6B00] hover:underline"
+                    >
+                        Clear filters
+                    </button>
+                    </>
+                    ) : (
+                        "No appliications yet. Add your first one."
+                    )}
                     </div>
             ) : (
-                <div className="overflow-x-auto rounded-2xl bg-white shadow-sm">
-                    <table className="w-full min-w-[640px] text-left text-sm">
+                <div 
+                    className={`overflow-x-auto rounded-2xl bg-white shadow-sm ${
+                        isLoading ? "opacity-60" : ""
+                    } `}
+                    >
+                    <table className="w-full min-w-[760px] text-left text-sm">
                         <thead className="bg-[#F5EBD5]/60 text-[#333333]/70">
                         <tr>
                             <th className="px-4 py-3 font-medium">Company</th>
@@ -55,6 +184,7 @@ const ApplicationsPage = () => {
                             <th className="px-4 py-3 font-medium">Location</th>
                             <th className="px-4 py-3 font-medium">Status</th>
                             <th className="px-4 py-3 font-medium">Applied</th>
+                            <th className="px-4 py-3 font-medium text-right">Actions</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -66,21 +196,66 @@ const ApplicationsPage = () => {
                                     <td className="px-4 py-3">{app.role}</td>
                                     <td className="px-4 py-3">{app.location || "-"}</td>
                                     <td className="px-4 py-3">
-                                        <span
-                                        className={`rounded-full px-3 py-1 text-xs font-medium ${STATUS_STYLES[app.status]}`}
+                                        <select
+                                        value={app.status}
+                                        onChange={(e) =>
+                                            updateApplication(app._id, { status: e.target.value })
+                                        }
+                                        className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium ${STATUS_STYLES[app.status]}`}
                                         >
-                                            {app.status}
-                                        </span>
+                                            {STATUSES.map((s) => (
+                                                <option key={s} value={s}>
+                                                    {s}
+                                                </option>
+                                            ))}
+                                        </select>
                                     </td>
                                     <td className="px-4 py-3">{formatDate(app.appliedDate)}</td>
+                                    <td className="px-4 py-3">
+                                        <div className="flex justify-end gap-2">
+                                            <button
+                                            onClick={() => openEdit(app)}
+                                            className="rounded-lg p-2 text-[#333333]/60 hover:bg-[#F5EBD5] hover:text-[#9A6B00]"
+                                            >
+                                                <Pencil size={16} />
+                                            </button>
+                                            <button
+                                            onClick={() => handleDelete(app)}
+                                            className="rounded-lg p-2 text-[#333333]/60 hover:bg-red-50 hover:text-red-600"
+                                            >
+                                                <Trash2 size={16} />
+                                            </button>
+                                        </div>
+                                    </td>
                                 </tr>
                             ))}
                         </tbody>
                     </table>
                     </div>
             )}
+            {totalPages>1 && (
+                <div className="mt-4 flex items-center justify-center gap-3 text-sm">
+                    <button
+                    onClick={() =>setPage(page-1)}
+                    disabled = {page<=1}
+                    className="rounded-lg bg-white px-4 py-2 font-medium text-[#9A6B00] shadow-sm hover:bg-[#F5EBD5] disabled:opacity-40"
+                    >
+                        Previous
+                    </button>
+                    <span className="text-[#333333]/70">
+                        Page {page} of {totalPages}
+                    </span>
+                    <button
+                    onClick={() => setPage(page+1)}
+                    disabled={page >= totalPages}
+                    className="rounded-lg bg-white px-4 py-2 font-medium text-[#9A6B00] shadow-sm hover:bg-[#F5EBD5] disabled:opacity-40"
+                    >
+                        Next
+                    </button>
+                    </div>
+            )}
 
-            {showForm && <ApplicationForm onClose={() => setShowForm(false)} />}
+            {showForm && <ApplicationForm application={editing} onClose={closeForm} />}
         </div>
     );
 };
