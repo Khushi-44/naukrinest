@@ -105,10 +105,12 @@ const ApplicationsPage = () => {
                 </div>
                 <button
                 onClick={openAdd}
-                className="flex items-center gap-2 rounded-lg bg-[#9A6B00] px-4 py-2 text-sm font-semibold text-white hover:bg-[#7d5700]"
+                className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-[#9A6B00] px-4 py-2 text-sm font-semibold text-white hover:bg-[#7d5700]"
                 >
                     <Plus size={16} />
-                    Add application
+                    <span className="hidden sm:inline">Add application</span>
+                    <span className="sm:hidden">Add</span>
+                    
                 </button>
             </div>
             <div className="mb-4 flex flex-col gap-3 sm:flex-row">
