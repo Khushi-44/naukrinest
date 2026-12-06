@@ -13,7 +13,7 @@ const SORT_OPTIONS = [
     { value: "appliedDate", label: "Applied date"},
 ];
 
-const filterClass= "rounded-lg border-2 border-[#F5EBD5] bg-white px-3 py-2 text-sm text-[#333333] outline-none focus:border-[#9A6B0]";
+const filterClass= "rounded-lg border-2 border-[#F5EBD5] bg-white px-3 py-2 text-sm text-[#333333] outline-none focus:border-[#9A6B00]";
 
 const formatDate = (date) =>
     date 
@@ -167,7 +167,7 @@ const ApplicationsPage = () => {
                     </button>
                     </>
                     ) : (
-                        "No appliications yet. Add your first one."
+                        "No applications yet. Add your first one."
                     )}
                     </div>
             ) : (
@@ -201,7 +201,7 @@ const ApplicationsPage = () => {
                                         onChange={(e) =>
                                             updateApplication(app._id, { status: e.target.value })
                                         }
-                                        className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium ${STATUS_STYLES[app.status]}`}
+                                        className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium outline-none ${STATUS_STYLES[app.status]}`}
                                         >
                                             {STATUSES.map((s) => (
                                                 <option key={s} value={s}>

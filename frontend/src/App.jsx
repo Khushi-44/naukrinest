@@ -8,6 +8,7 @@ import RegisterPage from "./pages/RegisterPage";
 import { useAuthStore } from "./store/useAuthStore";
 import Layout from "./components/Layout";
 import ApplicationsPage from "./pages/ApplicationsPage";
+import BoardPage from "./pages/BoardPage";
 
 function App() {
   const { authUser, checkAuth, isCheckingAuth } = useAuthStore();
@@ -29,6 +30,7 @@ function App() {
       <Routes>
         <Route element={authUser ? <Layout /> : <Navigate to="/login" />}>
         <Route path="/" element={<DashboardPage />} />
+        <Route path="/board" element={<BoardPage />} />
         <Route path="/applications" element={<ApplicationsPage />} />
         </Route>
         <Route path="/login" element={!authUser ? <LoginPage /> : <Navigate to="/" />} />

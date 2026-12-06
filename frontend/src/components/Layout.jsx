@@ -1,9 +1,10 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { Briefcase, LayoutDashboard, ListChecks, LogOut } from "lucide-react";
+import { Briefcase, Columns3, LayoutDashboard, ListChecks, LogOut } from "lucide-react";
 import { useAuthStore } from "../store/useAuthStore";
 
 const links = [
     {to: "/", label: "Dashboard", icon: LayoutDashboard, end: true},
+    { to: "/board", label:"Board", icon: Columns3},
     { to: "/applications", label: "Applications", icon: ListChecks },
 ];
 

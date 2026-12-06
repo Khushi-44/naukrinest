@@ -78,4 +78,21 @@ export const useApplicationStore = create((set, get) => ({
             toast.error(error.response?.data?.message || error.message );
         }
     },
+
+    moveApplication: async (id, status) => {
+        const previous = get().applications;
+
+        set({ applications: previous.map((app) => 
+        app._id === id ? { ...app, status } : app 
+    ),
+});
+
+try{
+    await axiosInstance.put(`/applications/${id}`, {status});
+}
+catch(error) {
+    set({applications: previous});
+    toast.error(error.response?.data?.message || error.message);
+}
+},  
 }));
